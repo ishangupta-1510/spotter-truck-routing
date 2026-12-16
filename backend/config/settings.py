@@ -37,7 +37,16 @@ MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.gzip.GZipMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+# No cookies, sessions or logins anywhere, so there is nothing for CSRF protection to guard.
+SILENCED_SYSTEM_CHECKS = ["security.W003"]
+
+if not DEBUG:
+    # Hosting platforms terminate TLS at their proxy and forward the original scheme.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_CONTENT_TYPE_NOSNIFF = True
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
