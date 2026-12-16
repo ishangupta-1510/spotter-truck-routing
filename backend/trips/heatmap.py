@@ -17,24 +17,28 @@ from .geo import inverse_mercator_y, mercator_y
 from .risk import assess
 
 HOURS = 49  # 0..48 inclusive
-LONG_SIDE_CELLS = 16
+# One forecast location per cell. About 300 cells is two batched Open-Meteo requests
+# and stays well inside the free tier's per-minute budget (each location counts as a call).
+MAX_CELLS = 300
 MIN_SIDE_CELLS = 6
+MAX_SIDE_CELLS = 40
 PAD_FRACTION = 0.12
 MIN_PAD_DEG = 0.3
 UNKNOWN = -1
 
 
 def grid_shape(south: float, west: float, north: float, east: float) -> tuple[int, int]:
-    """(rows, cols) giving cells that look roughly square on a Web Mercator map."""
+    """(rows, cols) with at most MAX_CELLS cells that look roughly square on a Web Mercator map."""
     width = math.radians(east - west)
     height = mercator_y(north) - mercator_y(south)
-    if width >= height:
-        cols = LONG_SIDE_CELLS
-        rows = max(MIN_SIDE_CELLS, round(LONG_SIDE_CELLS * height / width))
-    else:
-        rows = LONG_SIDE_CELLS
-        cols = max(MIN_SIDE_CELLS, round(LONG_SIDE_CELLS * width / height))
-    return rows, cols
+    aspect = width / height
+    cols = math.floor(math.sqrt(MAX_CELLS * aspect))
+    rows = math.floor(math.sqrt(MAX_CELLS / aspect))
+    return _clamp(rows), _clamp(cols)
+
+
+def _clamp(n: int) -> int:
+    return max(MIN_SIDE_CELLS, min(MAX_SIDE_CELLS, n))
 
 
 def padded(south: float, west: float, north: float, east: float) -> tuple[float, ...]:

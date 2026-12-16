@@ -31,7 +31,7 @@ GRID_DEG = 0.1
 FORECAST_DAYS = 16  # Open-Meteo's maximum
 MIN_WINDOW_H = 48  # always fetch at least the heatmap's range so it can share the cache
 CACHE_TTL_S = 20 * 60
-CHUNK = 100  # locations per request
+CHUNK = 200  # locations per request (keeps the URL around 5 KB)
 WORKERS = 3
 
 HOUR = timedelta(hours=1)

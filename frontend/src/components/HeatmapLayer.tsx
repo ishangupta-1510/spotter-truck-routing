@@ -54,8 +54,18 @@ export function HeatmapLayer({ data, hour }: Props) {
 
     const tip = L.tooltip({ direction: "top", offset: [0, -10], className: "heat-tip", opacity: 0.95 });
     let frame = 0;
+    // A checkpoint popup has the user's attention; keep the cell readout out of its way.
+    let popupOpen = false;
+    const onPopupOpen = () => {
+      popupOpen = true;
+      tip.remove();
+    };
+    const onPopupClose = () => {
+      popupOpen = false;
+    };
     const onMove = (e: L.LeafletMouseEvent) => {
       cancelAnimationFrame(frame);
+      if (popupOpen) return;
       frame = requestAnimationFrame(() => {
         const cell = cellAt(data, e.latlng.lat, e.latlng.lng);
         if (cell < 0) {
@@ -72,11 +82,15 @@ export function HeatmapLayer({ data, hour }: Props) {
     };
     map.on("mousemove", onMove);
     map.on("mouseout", onOut);
+    map.on("popupopen", onPopupOpen);
+    map.on("popupclose", onPopupClose);
 
     return () => {
       cancelAnimationFrame(frame);
       map.off("mousemove", onMove);
       map.off("mouseout", onOut);
+      map.off("popupopen", onPopupOpen);
+      map.off("popupclose", onPopupClose);
       tip.remove();
       overlay.remove();
       overlayRef.current = null;
