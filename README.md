@@ -6,6 +6,8 @@ be there, scores every checkpoint against the wind / rain / snow and load rules,
 recommends a route. Everything is drawn on a map, with a corridor weather heatmap you can
 scrub from now to +48 hours.
 
+**Live demo:** https://spotter-truck-routing-ppp0.onrender.com (free instance; the first request after idle can take ~50 s to wake up)
+
 - **Backend:** Django 5 + Django REST Framework (Python 3.12), no database
 - **Frontend:** React 19 + TypeScript + Vite, Leaflet via react-leaflet, OpenStreetMap tiles
 - **Data:** OSRM (routing), Photon (geocoding), Open-Meteo (forecasts). All free and keyless,
