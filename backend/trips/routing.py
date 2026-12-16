@@ -68,7 +68,9 @@ def truck_seconds(meters: float, car_seconds: float) -> float:
     miles = meters / METERS_PER_MILE
     if miles <= 0:
         return max(car_seconds, 0.0)
-    car_mph = miles / (car_seconds / 3600) if car_seconds > 0 else TRUCK_MAX_SPEED_MPH
+    if car_seconds <= 0:
+        return miles / TRUCK_MAX_SPEED_MPH * 3600
+    car_mph = miles / (car_seconds / 3600)
     truck_mph = min(car_mph * TRUCK_SPEED_RATIO, TRUCK_MAX_SPEED_MPH)
     return miles / truck_mph * 3600
 

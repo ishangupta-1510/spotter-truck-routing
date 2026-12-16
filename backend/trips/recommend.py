@@ -121,7 +121,10 @@ def explain(ranked: Sequence[tuple[str, RouteRisk, float]]) -> str:
         if fastest_name != runner_name:
             vs_fastest = _decider((best_risk, best_time), (fastest_risk, fastest_time))
             if vs_fastest:
-                sentences.append(_versus(vs_fastest, f"the fastest option, {fastest_name}"))
+                _, noun, b, o, fmt = vs_fastest
+                sentences.append(
+                    f"Beats the fastest route, {fastest_name}, on {noun} ({fmt(b)} vs {fmt(o)})."
+                )
         sentences.append(
             f"Trade-off: {format_duration(best_time - fastest_time)} longer than {fastest_name}."
         )
